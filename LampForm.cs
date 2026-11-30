@@ -337,6 +337,13 @@ internal sealed class LampForm : Form
         }
     }
 
+    // Kapanırken (Çıkış, oturum kapatma, kapatma) son konumu da yaz.
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        SavePosition();
+        base.OnFormClosing(e);
+    }
+
     private void SavePosition()
     {
         _settings.LampX = _lampCenter.X;

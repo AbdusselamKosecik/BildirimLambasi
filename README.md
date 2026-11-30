@@ -66,6 +66,41 @@ Windows Güvenlik Duvarı izni gerekir.
 
 Pomodoro aşaması bitince lamba normal bir bildirim gibi yanıp söner (🍅 *Çalışma bitti → Mola*).
 
+## Kurulum (Windows ile başlat)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+`%LOCALAPPDATA%\Programs\BildirimLambasi\` altına tek dosya exe olarak kurar, `HKCU\...\Run`
+kaydını yazar ve lambayı başlatır. Güncellemek için aynı komutu tekrar çalıştırın; ayarlar
+(konum, sessiz, Pomodoro) korunur. Lambanın konumu sürükleme bitince ve kapanırken kaydedilir.
+
+## Claude Code entegrasyonu
+
+`claude/lamba-hook.ps1` Claude Code hook'larından gelen JSON'u okuyup lambaya gönderir:
+
+| Olay | Lambada |
+|---|---|
+| `Stop` — Claude turu bitirdi | `✓ <proje> - Claude bitirdi` |
+| `PreToolUse` / `AskUserQuestion` — soru soruyor | `? <proje> - <soru>` |
+| `Notification` — izin bekliyor | `! <proje> - Izin bekliyor: ...` (60 sn'lik `idle_prompt` tekrarı atlanır) |
+
+`~/.claude/settings.json` içine:
+
+```json
+"hooks": {
+  "Stop": [{ "hooks": [{ "type": "command", "async": true, "timeout": 10,
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"X:/GitHub/Abdusselam/BildirimLambasi/claude/lamba-hook.ps1\" stop" }] }],
+  "Notification": [{ "hooks": [{ "type": "command", "async": true, "timeout": 10,
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"X:/GitHub/Abdusselam/BildirimLambasi/claude/lamba-hook.ps1\" notification" }] }],
+  "PreToolUse": [{ "matcher": "AskUserQuestion", "hooks": [{ "type": "command", "async": true, "timeout": 10,
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"X:/GitHub/Abdusselam/BildirimLambasi/claude/lamba-hook.ps1\" question" }] }]
+}
+```
+
+Hook `127.0.0.1` kullanır ve lamba kapalıysa sessizce çıkar; `async` olduğu için Claude'u bekletmez.
+
 ## Derleme
 
 .NET 10 SDK gerekir.

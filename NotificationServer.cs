@@ -32,7 +32,9 @@ internal sealed class NotificationServer : IDisposable
     public NotificationServer(int port)
     {
         Port = port;
-        _listener = new TcpListener(IPAddress.Any, port);
+        // Dual-stack: hem IPv4 hem IPv6. Yalnız IPv4 dinlenirse "localhost" önce ::1'e gider,
+        // reddedilince ~2 sn sonra IPv4'e düşer — kısa zaman aşımlı istemciler (hook'lar) kaçırır.
+        _listener = TcpListener.Create(port);
     }
 
     /// <exception cref="SocketException">Port kullanımdaysa.</exception>
